@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CanU - Volunteer Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: #A03232;
+      padding: 0 40px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+
+    .navbar img {
+      height: 40px;
+      filter: brightness(0) invert(1);
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .navbar-right span {
+      color: rgba(255,255,255,0.85);
+      font-size: 14px;
+    }
+
+    .logout-btn {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .logout-btn:hover { background: rgba(255,255,255,0.25); }
+
+    /* MAIN */
+    .main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: #1a1a1a;
+      margin-bottom: 6px;
+    }
+
+    .page-header p {
+      color: #888;
+      font-size: 14px;
+    }
+
+    /* EVENTS GRID */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .event-card {
+      background: white;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      border: 1.5px solid #f0f0f0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+
+    .event-card:hover {
+      box-shadow: 0 6px 24px rgba(0,0,0,0.1);
+      transform: translateY(-2px);
+    }
+
+    .event-card h3 {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #1a1a1a;
+    }
+
+    .event-card .description {
+  font-size: 13px;
+  color: #777;
+  line-height: 1.6;
+}
+.event-card .description h1,
+.event-card .description h2 { color: #1a1a1a; margin-bottom: 6px; font-size: 1rem; }
+.event-card .description p { margin-bottom: 6px; }
+.event-card .description ul,
+.event-card .description ol { padding-left: 20px; margin-bottom: 6px; }
+.event-card .description strong { color: #1a1a1a; }
+.event-card .description img { max-width: 100%; border-radius: 8px; margin: 6px 0; }
+
+    .event-card .date {
+      font-size: 12px;
+      color: #A03232;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    /* Capacity bar */
+    .capacity-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .capacity-label {
+      font-size: 12px;
+      color: #555;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .capacity-bar {
+      width: 100%;
+      height: 6px;
+      background: #f0f0f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .capacity-fill {
+      height: 100%;
+      background: #A03232;
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    .capacity-fill.full { background: #888; }
+
+    /* Sign up button */
+    .signup-btn {
+      margin-top: auto;
+      padding: 12px;
+      background: #A03232;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .signup-btn:hover { background: #7a2525; transform: translateY(-1px); }
+    .signup-btn:active { transform: translateY(0); }
+
+    .signup-btn.signed-up {
+      background: #e8f5e9;
+      color: #2d6a4f;
+      cursor: default;
+    }
+
+    .signup-btn.full {
+      background: #f0f0f0;
+      color: #999;
+      cursor: not-allowed;
+    }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 80px 24px;
+      color: #aaa;
+    }
+
+    .empty h3 { font-size: 1.2rem; margin-bottom: 8px; color: #bbb; }
+    .empty p { font-size: 14px; }
+
+    /* Alert */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+    .alert.error { background: #fdf0f0; color: #A03232; border-left: 3px solid #A03232; }
+    .alert.success { background: #f0fdf4; color: #166534; border-left: 3px solid #166534; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <img src="CanU-See-Possiblities-Transparent.png" alt="CanU Logo" />
+    <div class="navbar-right">
+      <span>Volunteer Dashboard</span>
+      <a href="/auth/logout" class="logout-btn">Sign Out</a>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="page-header">
+      <h1>Volunteer Opportunities</h1>
+      <p>Browse and sign up for available events below.</p>
+    </div>
+
+    <div id="alert"></div>
+    <div class="events-grid" id="eventsGrid"></div>
+  </div>
+
+  <script>
+    async function loadEvents() {
+      try {
+        const res = await fetch('/events');
+        if (res.status === 302 || res.redirected) {
+          window.location.href = '/login.html';
+          return;
+        }
+        const events = await res.json();
+        const grid = document.getElementById('eventsGrid');
+
+        if (events.length === 0) {
+          grid.innerHTML = `
+            <div class="empty" style="grid-column: 1/-1;">
+              <h3>No events yet</h3>
+              <p>Check back soon for volunteer opportunities!</p>
+            </div>`;
+          return;
+        }
+
+        grid.innerHTML = events.map(e => {
+          const pct = Math.min((e.totalTaken / e.capacity) * 100, 100);
+          const isFull = e.spotsLeft <= 0;
+          let btnClass = '';
+          let btnText = 'Sign Up';
+          let btnDisabled = '';
+          if (e.signedUp) { btnClass = 'signed-up'; btnText = '✅ Signed Up'; btnDisabled = 'disabled'; }
+          else if (isFull) { btnClass = 'full'; btnText = 'Event Full'; btnDisabled = 'disabled'; }
+
+          return `
+            <div class="event-card">
+              <div class="date">📅 ${e.date || 'Date TBD'}</div>
+              <h3>${e.title}</h3>
+              <div class="description">${e.description || 'No description provided.'}</div>
+              <div class="capacity-section">
+                <div class="capacity-label">
+                  <span>Spots filled</span>
+                  <span>${e.totalTaken} / ${e.capacity}</span>
+                </div>
+                <div class="capacity-bar">
+                  <div class="capacity-fill ${isFull ? 'full' : ''}" style="width: ${pct}%"></div>
+                </div>
+              </div>
+              <button class="signup-btn ${btnClass}" ${btnDisabled} onclick="signUp('${e._id}')">
+                ${btnText}
+              </button>
+            </div>`;
+        }).join('');
+      } catch (err) {
+        document.getElementById('alert').innerHTML = `<div class="alert error">Failed to load events. Please refresh.</div>`;
+      }
+    }
+
+    async function signUp(eventId) {
+      try {
+        const res = await fetch(`/events/${eventId}/signup`, { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          showAlert('Successfully signed up! 🎉', 'success');
+          loadEvents();
+        } else {
+          showAlert(data.error || 'Something went wrong', 'error');
+        }
+      } catch (err) {
+        showAlert('Something went wrong', 'error');
+      }
+    }
+
+    function showAlert(msg, type) {
+      const el = document.getElementById('alert');
+      el.innerHTML = `<div class="alert ${type}">${msg}</div>`;
+      setTimeout(() => el.innerHTML = '', 3000);
+    }
+
+    loadEvents();
+  </script>
+</body>
+</html>
